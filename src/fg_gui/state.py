@@ -28,7 +28,7 @@ def settings() -> _settings.Settings:
 def job_manager() -> JobManager:
     s = settings()
     logs.configure(s.log_level, s.log_file)
-    jm = JobManager(workers=s.workers, history=s.job_history, store=RunStore(s.data_dir / "runs"))
+    jm = JobManager(workers=s.workers, history=s.job_history, isolate=s.isolate, store=RunStore(s.data_dir / "runs"))
     sweep_now(jm)
     return jm
 
@@ -203,4 +203,7 @@ def submit_job(label: str, fn, cfg: dict, *, kind: str, **kwargs) -> Job:
     roots = allowed_roots()
     prepared = cad.resolve_files(cfg, bases=roots, roots=roots)
     prepared = inline_tables(prepared)
-    return job_manager().submit(label, fn, prepared, owner=owner_id(), kind=kind, config=prepared, **kwargs)
+    jm = job_manager()
+    # Eigener Prozess macht die Rechnung abbrechbar; die Optimierung hat ihr eigenes Stoppen und Live-Fortschritt.
+    kwargs.setdefault("isolate", jm.isolate and kind != "optimize")
+    return jm.submit(label, fn, prepared, owner=owner_id(), kind=kind, config=prepared, **kwargs)

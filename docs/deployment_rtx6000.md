@@ -58,6 +58,7 @@ Wichtige Variablen in `/etc/fg-gui/fg-gui.env`:
 | `FG_GUI_DATA_DIR` | Laufzeitdaten | `data` (Dienst: `/var/lib/fg-gui`) |
 | `FG_GUI_EXAMPLES_DIR` | Beispielkonfigurationen | – (Dienst: `FourierGrating/examples`) |
 | `FG_GUI_WORKERS` | gleichzeitige Rechnungen | 1 |
+| `FG_GUI_ISOLATE` | `1`: jede Rechnung in einem eigenen Prozess, damit sich laufende abbrechen lassen (kostet Startzeit, Python-Import und CUDA-Init je Rechnung); `0`: im Serverprozess, nicht abbrechbar | 1 |
 | `FG_GUI_JOB_HISTORY` | Rechnungen im Speicher; ohne Datenverzeichnis-Speicher relevant (mit Speicher bleibt alles erhalten; Aufräumen siehe unten) | 50 |
 | `FG_GUI_USER_HEADER` | Header mit dem vom Proxy angemeldeten Benutzer (`X-Remote-User`); leer = keine Anmeldung | – |
 | `FG_GUI_RETENTION_DAYS` | beendete Rechnungen und ungenutzte Uploads nach so vielen Tagen löschen | 0 (aus) |

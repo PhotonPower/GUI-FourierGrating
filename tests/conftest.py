@@ -205,6 +205,7 @@ EXAMPLE = {
 def _data_dir(tmp_path, monkeypatch):
     """Laufzeitdaten (gespeicherte Rechnungen) je Test in einem eigenen Verzeichnis, nie im Repository."""
     monkeypatch.setenv("FG_GUI_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("FG_GUI_ISOLATE", "0")  # das Ersatzmodul für fouriergrating gibt es nur in diesem Prozess
 
 
 @pytest.fixture(autouse=True)

@@ -168,7 +168,8 @@ einem Neustart des Servers in der Liste. Die Tabelle zeigt Art, Status, **Platz*
 „Nur meine Rechnungen“ blendet die anderer Nutzer aus (mit Anmeldung am Proxy gilt das über Sitzungen und Geräte
 hinweg, sonst nur für diese Browsersitzung). Der Betreiber kann alte Rechnungen automatisch löschen lassen. Unter *Einzelne Rechnung*:
 
-* **Abbrechen** – nur für wartende Rechnungen (eine laufende lässt sich nicht unterbrechen).
+* **Abbrechen** – für wartende und laufende Rechnungen. Eine laufende läuft in einem eigenen Prozess, der dabei
+  beendet wird (Zwischenergebnisse gehen verloren). Eine Optimierung stoppt man auf ihrer Seite mit „Stoppen“.
 * **Löschen** – entfernt eine beendete Rechnung samt Dateien.
 * **Rechnung herunterladen (.zip)** – Konfiguration, Ergebnistabellen (CSV/JSON, beim Nahfeld `.npy`) und die
   gespeicherten Rohdateien; **Rechnung herunterladen (.h5)** – dieselben Daten als HDF5-Datei (Aufbau unten);

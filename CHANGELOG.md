@@ -2,6 +2,15 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach SemVer.
 
+## [0.17.0] – 2026-12-01
+
+### Hinzugefügt
+- **Laufende Rechnungen abbrechen:** Einzelrechnung, Scan, Nahfeld und CAD-Prüfung laufen in einem eigenen Prozess
+  (`spawn`); „Abbrechen“ auf der Seite *Rechnungen* beendet ihn (Speicher/GPU werden frei, Status „abgebrochen“).
+  Das Ergebnis schreibt der Prozess selbst in den Ergebnisspeicher. Abschaltbar mit `FG_GUI_ISOLATE=0`.
+  Die Optimierung bleibt im Thread und wird wie bisher mit „Stoppen“ angehalten. „Sitzung löschen“ bricht auch
+  laufende Rechnungen ab.
+
 ## [0.16.0] – 2026-11-20
 
 ### Hinzugefügt

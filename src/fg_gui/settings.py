@@ -23,6 +23,8 @@ class Settings:
     examples_dir: Path | None
     #: gleichzeitig laufende Rechnungen. Standard 1: eine GPU, und jede Rechnung nutzt alle CPU-Kerne (OpenMP)
     workers: int
+    #: Rechnungen in einem eigenen Prozess ausführen, damit sich laufende abbrechen lassen (``FG_GUI_ISOLATE``)
+    isolate: bool
     #: Anzahl aufbewahrter Rechnungen im Speicher (älteste fertige fallen heraus)
     job_history: int
     #: HTTP-Header, in dem ein vorgeschalteter Proxy den angemeldeten Benutzer übergibt (z. B. ``X-Remote-User``);
@@ -44,6 +46,7 @@ def load() -> Settings:
         data_dir=data,
         examples_dir=Path(ex).expanduser() if ex else None,
         workers=_int("FG_GUI_WORKERS", 1),
+        isolate=os.environ.get("FG_GUI_ISOLATE", "1").strip().lower() not in ("0", "false", "no", "nein", "off"),
         job_history=_int("FG_GUI_JOB_HISTORY", 50),
         user_header=os.environ.get("FG_GUI_USER_HEADER", "").strip(),
         retention_days=_int("FG_GUI_RETENTION_DAYS", 0, minimum=0),

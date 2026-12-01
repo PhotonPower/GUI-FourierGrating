@@ -171,3 +171,65 @@ def test_concurrent_submissions_from_sessions(tmp_path):
 
 def test_status_values_constant():
     assert WAITING == "wartend"
+
+
+# ---------------------------------------------------------------- laufende Rechnungen abbrechen (eigener Prozess)
+def _sleep_then(value, seconds=60.0):
+    time.sleep(seconds)
+    return value
+
+
+def _fail():
+    raise ValueError("kaputt im Kindprozess")
+
+
+def _quick_result():
+    return FakeResult()
+
+
+def test_cancel_running_isolated(tmp_path):
+    jm = JobManager(workers=1, store=RunStore(tmp_path / "runs"))
+    job = jm.submit("lang", _sleep_then, 1, owner="s", kind="solve", config={}, isolate=True)
+    nxt = jm.submit("danach", _quick_result, owner="s", kind="solve", config={}, isolate=True)
+    while job.status != RUNNING:
+        time.sleep(0.01)
+    t0 = time.time()
+    assert jm.cancel(job.id, wait=20) is True
+    assert time.time() - t0 < 15
+    assert job.status == CANCELLED and job.error == "" and job.result() is None
+    nxt.future.result(timeout=60)  # der Arbeiter ist frei, die nächste Rechnung läuft
+    assert jm.cancel(job.id) is False  # nicht mehr laufend
+    jm.shutdown()
+    assert JobManager(store=RunStore(tmp_path / "runs")).get(job.id).status == CANCELLED
+
+
+def test_isolated_result_and_error(tmp_path):
+    jm = JobManager(workers=1, store=RunStore(tmp_path / "runs"))
+    ok = jm.submit("ok", _quick_result, kind="solve", config={}, isolate=True)
+    bad = jm.submit("bad", _fail, kind="solve", config={}, isolate=True)
+    ok.future.result(timeout=60)
+    assert ok.status == DONE and ok.result().absorption == 0.0 and len(ok.result().reflected) == 2
+    try:
+        bad.future.result(timeout=60)
+    except Exception:
+        pass
+    assert bad.status == FAILED and "kaputt im Kindprozess" in bad.error and "_fail" in bad.traceback
+    jm.shutdown()
+
+
+def test_isolated_without_store_returns_via_pipe():
+    jm = JobManager(workers=1)
+    job = jm.submit("x", _sleep_then, 42, 0.0, isolate=True)
+    assert job.future.result(timeout=60) == 42
+    jm.shutdown()
+
+
+def test_cancel_running_thread_job_not_possible():
+    jm = JobManager(workers=1)
+    gate = threading.Event()
+    job = jm.submit("t", gate.wait, 5)
+    while job.status != RUNNING:
+        time.sleep(0.001)
+    assert jm.cancel(job.id) is False
+    gate.set()
+    jm.shutdown()

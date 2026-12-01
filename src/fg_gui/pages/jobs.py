@@ -16,8 +16,8 @@ PAGES = Path(__file__).parent
 st.title("Rechnungen")
 st.caption(
     "Alle Rechnungen bleiben nach einem Neustart des Servers erhalten (`FG_GUI_DATA_DIR/runs`). Es läuft jeweils "
-    "eine Rechnung zugleich; die übrigen warten in der Reihenfolge des Einreichens. Wartende lassen sich abbrechen, "
-    "eine laufende nicht (FourierGrating bietet keinen Abbruch)."
+    "eine Rechnung zugleich; die übrigen warten in der Reihenfolge des Einreichens. Wartende und laufende "
+    "Rechnungen lassen sich abbrechen (eine laufende wird dabei beendet; Zwischenergebnisse gehen verloren)."
 )
 only_mine = st.toggle("Nur meine Rechnungen (Benutzer bzw. diese Sitzung)", value=True)
 jm = job_manager()
@@ -26,8 +26,8 @@ if notice := st.session_state.pop("fg_notice", None):
 with st.expander("Meine Sitzung löschen"):
     st.write(
         "Entfernt **alle deine Rechnungen** samt Dateien und die gemerkte Konfiguration des Editors und beginnt "
-        "eine neue Sitzung mit neuer Kennung. Wartende Rechnungen werden abgebrochen; eine laufende lässt sich "
-        "nicht stoppen und bleibt bis zum Ende bestehen. Das kann nicht rückgängig gemacht werden – lade vorher "
+        "eine neue Sitzung mit neuer Kennung. Wartende und laufende Rechnungen werden "
+        "abgebrochen. Das kann nicht rückgängig gemacht werden – lade vorher "
         "herunter, was du behalten willst. Hochgeladene STEP-Dateien bleiben liegen (Aufräumen: Betreiber)."
     )
     sure = st.checkbox("Ja, meine Sitzung endgültig löschen", key="fg_jobs_delete_session")
@@ -101,10 +101,15 @@ if cfg is not None:
     )
 
 b = st.columns(5)
-if b[0].button("Abbrechen", disabled=job.status != WAITING, help="Nur wartende Rechnungen"):
-    if jm.cancel(job.id):
+can_cancel = job.status == WAITING or (job.status == RUNNING and job.isolated)
+if b[0].button(
+    "Abbrechen",
+    disabled=not can_cancel,
+    help="Wartende Rechnungen; laufende werden beendet. Optimierungen: auf der Seite Optimierung „Stoppen“",
+):
+    if jm.cancel(job.id, wait=10):
         st.rerun()
-    st.warning("Die Rechnung hat inzwischen begonnen und kann nicht abgebrochen werden.")
+    st.warning("Diese Rechnung lässt sich nicht (mehr) abbrechen.")
 if b[1].button("Löschen", disabled=job.status in (WAITING, RUNNING), help="Entfernt auch die gespeicherten Dateien"):
     jm.delete(job.id)
     st.session_state.pop("fg_jobs_selected", None)

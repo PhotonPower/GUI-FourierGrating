@@ -84,11 +84,11 @@ class SessionReport:
 def delete_owner(jm: JobManager, owner: str, sessions: Path | None = None, session_id: str = "") -> SessionReport:
     """Löscht alle Rechnungen von ``owner`` und den gemerkten Editor-Entwurf der Sitzung.
 
-    Wartende Rechnungen werden abgebrochen und gelöscht; eine laufende lässt sich nicht stoppen und bleibt.
+    Wartende und (im eigenen Prozess) laufende Rechnungen werden abgebrochen und gelöscht.
     """
     rep = SessionReport()
     for j in jm.jobs(owner=owner):
-        jm.cancel(j.id)
+        jm.cancel(j.id, wait=10)
         if jm.delete(j.id):
             rep.runs += 1
         else:
