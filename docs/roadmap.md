@@ -86,7 +86,7 @@ Reihenfolge wie aufgeführt (AGENTS.md).
 - [x] **G14** Laufende Rechnungen abbrechen (0.17.0)
   - Einzelrechnung, Scan, Nahfeld und CAD-Prüfung laufen je in einem `spawn`-Prozess (`FG_GUI_ISOLATE`, Standard an);
     „Abbrechen“ beendet ihn. Optimierung bleibt im Thread („Stoppen“). Abnahme: Tests mit Kindprozess (Abbruch,
-    Ergebnis, Fehler); **offen:** Abbruch einer echten Rechnung mit `-m solver` auf dem Server bestätigen
+    Ergebnis, Fehler); Abbruch einer echten Rechnung auf dem Zielsystem bestätigt (herkules3, 01.12.2026)
 
 ## Anforderungen an FourierGrating
 
