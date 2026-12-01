@@ -83,6 +83,10 @@ Reihenfolge wie aufgeführt (AGENTS.md).
 - [x] **G13** STEP-Flächenmodell (offene extrudierte Linie, z. B. Nurbforge) als NURBS-Schicht importieren (0.16.0)
   - STEP-Flächenmodell (offene extrudierte Linie, `SHELL_OPEN` im CAD-Weg) wird in `step_profile.py` zu einer
     NURBS-Kurve; Abnahme: Kette, Skalierung, Gradanhebung (Tests), mit `-m solver` rechnet die Nurbforge-Datei
+- [x] **G14** Laufende Rechnungen abbrechen (0.17.0)
+  - Einzelrechnung, Scan, Nahfeld und CAD-Prüfung laufen je in einem `spawn`-Prozess (`FG_GUI_ISOLATE`, Standard an);
+    „Abbrechen“ beendet ihn. Optimierung bleibt im Thread („Stoppen“). Abnahme: Tests mit Kindprozess (Abbruch,
+    Ergebnis, Fehler); **offen:** Abbruch einer echten Rechnung mit `-m solver` auf dem Server bestätigen
 
 ## Anforderungen an FourierGrating
 

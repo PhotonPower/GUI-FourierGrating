@@ -9,7 +9,7 @@ Browser ──HTTPS──> nginx (TLS, Anmeldung) ──WebSocket──> Streaml
                                                            │
              state.py: settings(), job_manager(), solver_info()  (st.cache_resource / cache_data, prozessweit)
                                                            │
-     config_io ── results ── system            jobs.JobManager (ThreadPoolExecutor, FG_GUI_WORKERS)
+     config_io ── results ── system            jobs.JobManager (ThreadPoolExecutor, FG_GUI_WORKERS; Rechenprozess je Job)
                                                            │
                                      solver.py ── import fouriergrating ── C++-Kern (CPU | CUDA, RTX 6000 Ada)
 ```
@@ -48,12 +48,13 @@ geprüft.
 2. `job_manager().submit(label, solver.solve, cfg, owner=session_id())` gibt sofort einen `Job` zurück; die Seite
    merkt sich `job.id` in `st.session_state`.
 3. Der Job läuft in einem Pool-Thread. FourierGrating gibt während der Rechnung den GIL frei; die Oberfläche bleibt
-   bedienbar.
+   bedienbar. Der Thread startet (außer bei der Optimierung, `FG_GUI_ISOLATE=0`) einen `spawn`-Prozess, der rechnet und
+   das Ergebnis selbst in den Speicher schreibt; „Abbrechen“ beendet diesen Prozess.
 4. Ein `st.fragment(run_every=1s)` fragt den Status ab und baut nach dem Ende die Seite neu auf.
 5. `results` wandelt das Ergebnis in Tabellen; die Darstellung macht die Seite.
 
 Jobs leben im Speicher des Serverprozesses (gehen bei Neustart verloren) und sind allen Sitzungen sichtbar
-(Seite *Rechnungen*, Schalter „Nur diese Sitzung“). Persistenz und Abbruch folgen in G4.
+(Seite *Rechnungen*, Schalter „Nur diese Sitzung“). Persistenz und Abbruch kamen mit G4 und G14.
 
 ## Schnittstelle zu FourierGrating
 
